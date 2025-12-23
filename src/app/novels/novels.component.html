@@ -1,0 +1,24 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="container mx-auto px-4">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">Browse Novels</h1>
+
+        <div *ngIf="paginatedResult && paginatedResult.items.length > 0" class="space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <app-novel-card *ngFor="let novel of paginatedResult.items" [novel]="novel"></app-novel-card>
+            </div>
+
+            <app-pagination [currentPage]="paginatedResult.currentPage" [totalPages]="paginatedResult.totalPages"
+                [totalItems]="paginatedResult.totalItems" (pageChange)="onPageChange($event)"></app-pagination>
+        </div>
+
+        <div *ngIf="paginatedResult && paginatedResult.items.length === 0" class="text-center py-16">
+            <svg class="w-24 h-24 mx-auto text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">No novels found</h2>
+            <p class="text-gray-600 dark:text-gray-400">Try adjusting your search or browse all novels.</p>
+        </div>
+    </div>
+</div>

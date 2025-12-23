@@ -1,0 +1,103 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div *ngIf="notFound" class="container mx-auto px-4 text-center py-16">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Novel Not Found</h1>
+        <p class="text-gray-600 dark:text-gray-400 mb-8">The novel you're looking for doesn't exist.</p>
+        <a routerLink="/novels" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            Browse All Novels
+        </a>
+    </div>
+
+    <div *ngIf="novel && !notFound" class="container mx-auto px-4">
+        <!-- Novel Header -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden mb-8">
+            <div class="grid md:grid-cols-3 gap-8 p-6">
+                <!-- Cover Image -->
+                <div class="md:col-span-1">
+                    <img [src]="novel.coverImage" [alt]="novel.title" class="w-full rounded-lg shadow-md" />
+                </div>
+
+                <!-- Novel Info -->
+                <div class="md:col-span-2 space-y-4">
+                    <h1 class="text-4xl font-bold text-gray-900 dark:text-white">{{ novel.title }}</h1>
+
+                    <!-- Tags -->
+                    <div class="flex flex-wrap gap-2">
+                        <app-tag-badge *ngFor="let tag of novel.tags" [tag]="tag"></app-tag-badge>
+                    </div>
+
+                    <!-- Metadata -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4">
+                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ novel.status }}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Status</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ novel.totalChapters }}
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Chapters</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ (novel.wordCount /
+                                1000).toFixed(0) }}k</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Words</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="text-xl font-bold text-blue-600 dark:text-blue-400">{{ novel.lastUpdated | date:
+                                'MMM d' }}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Updated</div>
+                        </div>
+                    </div>
+
+                    <!-- Synopsis -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Synopsis</h2>
+                        <p class="text-gray-700 dark:text-gray-300 leading-relaxed">{{ novel.synopsis }}</p>
+                    </div>
+
+                    <!-- CTA Button -->
+                    <div>
+                        <button (click)="startReading()"
+                            class="w-full md:w-auto px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            Start Reading
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter List -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Chapters</h2>
+
+            <div *ngIf="chaptersPaginated && chaptersPaginated.items.length > 0" class="space-y-4">
+                <div class="grid gap-2">
+                    <a *ngFor="let chapter of chaptersPaginated.items"
+                        [routerLink]="['/novels', novel.slug, 'chapters', chapter.chapterNumber]"
+                        class="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-4">
+                            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 w-16">Ch. {{
+                                chapter.chapterNumber }}</span>
+                            <span class="font-medium text-gray-900 dark:text-white">{{ chapter.title }}</span>
+                        </div>
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
+
+                <app-pagination [currentPage]="chaptersPaginated.currentPage"
+                    [totalPages]="chaptersPaginated.totalPages" [totalItems]="chaptersPaginated.totalItems"
+                    (pageChange)="onPageChange($event)"></app-pagination>
+            </div>
+
+            <div *ngIf="!chaptersPaginated || chaptersPaginated.items.length === 0"
+                class="text-center py-8 text-gray-600 dark:text-gray-400">
+                No chapters available yet.
+            </div>
+        </div>
+    </div>
+</div>
